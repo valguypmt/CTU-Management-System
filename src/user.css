@@ -34,7 +34,7 @@ a { color: inherit; }
   pointer-events: none;
 }
 .user-background {
-  background: url("../public/ndh.webp") center / cover no-repeat;
+  background: url("../public/images/ndh.webp") center / cover no-repeat;
   filter: saturate(.72);
   transform: scale(1.02);
 }

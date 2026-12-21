@@ -858,8 +858,8 @@ document.querySelectorAll('.password-visibility-toggle').forEach(toggle => {
     const isVisible = input.type === 'password';
     input.type = isVisible ? 'text' : 'password';
     toggle.querySelector('img').src = isVisible
-      ? 'public/eye-open.png'
-      : 'public/eye-closed.png';
+      ? 'public/images/eye-open.webp'
+      : 'public/images/eye-closed.webp';
     toggle.setAttribute('aria-label', `${isVisible ? 'Ẩn' : 'Hiện'} mật khẩu`);
     toggle.setAttribute('aria-pressed', String(isVisible));
   });

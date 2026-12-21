@@ -354,7 +354,7 @@ body {
   width: 100vw;
   height: 100vh;
   z-index: -1;
-  background-image: url('../public/bird.webp');
+  background-image: url('../public/images/bird.webp');
   background-size: cover;
   background-position: center;
 }

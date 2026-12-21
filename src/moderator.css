@@ -38,7 +38,7 @@ body {
 }
 
 .moderator-background {
-  background: url("../public/rlc.webp") center / cover no-repeat;
+  background: url("../public/images/rlc.webp") center / cover no-repeat;
   filter: brightness(.58) saturate(.62);
   transform: scale(1.02);
 }
