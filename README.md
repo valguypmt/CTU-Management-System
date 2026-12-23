@@ -28,7 +28,7 @@ A static web application for student email verification, account requests, passw
 ├── index.html                         # Home page and account lookup
 ├── user.html                          # Student registration, recovery, and feedback
 ├── moderator.html                     # Moderator dashboard
-├── public/                            # Media assets
+├── public/assets/                     # Media assets
 ├── src/
 │   ├── index.css / index.js           # Home page styles and behavior
 │   ├── user.css / user.js             # Student page styles and behavior
@@ -39,104 +39,45 @@ A static web application for student email verification, account requests, passw
         └── 20261128150000_secure_account_workflow.sql
 ```
 
-## Supabase Setup
+## Development
 
-Follow these steps to create a fresh backend for your own copy.
+No install or build step is required.
 
-### 1. Create a Supabase project
+```powershell
+# Run the static site locally
+python -m http.server 8000
 
-Fork or clone this repository, then create a project in the [Supabase Dashboard](https://supabase.com/dashboard). Save the database password somewhere private.
+# Open http://localhost:8000/index.html
+Start-Process "http://localhost:8000/index.html"
+```
 
-### 2. Run the database migration and enable RLS
+### Supabase setup
 
-In the Dashboard, open **SQL Editor → New query**. Open [`supabase/migrations/20261128150000_secure_account_workflow.sql`](./supabase/migrations/20261128150000_secure_account_workflow.sql), copy the **entire file** into the query, and run it once. Confirm that it completes successfully.
-
-The migration creates the account, feedback, and moderator-session tables; enables and forces RLS; removes direct browser access to those tables; and creates the RPC functions used by the site. The frontend accesses data through these RPCs. Do not disable RLS or grant `anon` direct access to the tables.
-
-> **Existing database?** Back it up and review the migration before running it. The migration removes obsolete password-related functions, but does not drop `public.users` or delete legacy `password_ciphertext` values. It can stop if duplicate normalized emails or account names need to be resolved.
-
-This guide uses the Dashboard SQL Editor. Manually running SQL there does not add the migration to Supabase CLI history. If you later use `supabase db push` or automated migration deployment, reconcile migration history first to avoid applying the same migration twice.
-
-### 3. Configure Auth, OTP, and email
-
-In **Authentication** settings:
-
-1. Enable the **Email** provider, email sign-ups, and email confirmations.
-2. Set email OTPs to **8 digits**, set a suitable expiry, and set the minimum password length to **8 characters**.
-3. Configure SMTP if you need reliable email delivery.
-4. In the **Confirm signup** and **Reset Password** email templates, make sure to include `{{ .Token }}`. The project expects an OTP.
-5. Set the **Site URL** to your deployed site. Add your local and deployed URLs to the allowed redirect URLs. For the local server in step 6, add:
-
-   ```text
-   http://localhost:8000/**
-   http://127.0.0.1:8000/**
-   ```
-
-   For GitHub Pages, add a pattern such as `https://<username>.github.io/<repository>/**`.
-
-[`supabase/config.toml`](./supabase/config.toml) sets an 8-digit OTP for local Supabase development. Hosted Auth settings must still be configured in the Dashboard.
-
-### 4. Add your project URL and public key
-
-In **Project Settings → API**, copy your **Project URL** and **anon/public key** (also called a publishable key). Replace the values at the top of both:
-
-- [`src/index.js`](./src/index.js)
-- [`src/moderator.js`](./src/moderator.js)
-
-The anon/publishable key is intended for browser use. Never put a **service-role key**, database password, or other secret in frontend code or GitHub. RLS and the migration's RPC checks protect the database.
-
-### 5. Create a moderator
-
-1. In **Authentication → Users**, create the moderator's Auth user and confirm its email.
-2. In **SQL Editor**, grant that user the moderator role. Replace the sample email and run:
+1. Create a project in the [Supabase Dashboard](https://supabase.com/dashboard).
+2. In **SQL Editor**, run the complete [`supabase/migrations/20261128150000_secure_account_workflow.sql`](./supabase/migrations/20261128150000_secure_account_workflow.sql) migration once. Confirm that RLS is enabled and RPC migration functions run successfully.
+3. In **Authentication → Providers**, enable Email sign-up and confirmations. Set OTP length to **8 digits**, password minimum to **8 characters**, and configure SMTP for reliable delivery.
+4. Add `http://localhost:8000/**` and `http://127.0.0.1:8000/**` to the allowed redirect URLs. Add the deployed GitHub Pages URL after deployment.
+5. Copy the Project URL and anon/public key from **Project Settings → API**, then replace the sample values at the top of [`src/index.js`](./src/index.js) and [`src/moderator.js`](./src/moderator.js).
+6. Create the moderator account in **Authentication → Users**, confirm its email, and grant the role through SQL in the SQL Editor:
 
    ```sql
    UPDATE auth.users
    SET raw_app_meta_data =
      COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"moderator"}'::jsonb
-   WHERE lower(email) = lower('moderator@example.com')
-   RETURNING email;
+   WHERE lower(email) = lower('moderator@example.com');
    ```
 
-   Check that the query returns the moderator's email. Moderator actions require this role and email OTP verification. Only trusted project managers should run this query; never assign the role from browser code.
+### Deployment and security
 
-### 6. Run the site locally
+- Deploy the repository's static files from its root using GitHub Pages or another static host; no build command is needed.
+- In Supabase Auth, set the deployed site as the **Site URL** and add it to the allowed redirect URLs. For GitHub Pages, include the repository path (for example, `https://<username>.github.io/<repository>/**`).
+- The anon/publishable key is expected in browser code. Never expose a service-role key or database password, and review commits before publishing.
+- Keep RLS enabled and grant the moderator role only to trusted users. Use test accounts and unique passwords; do not use real student data.
 
-From the repository folder, start a static server:
+### Quick troubleshooting
 
-```powershell
-python -m http.server 8000
-```
-
-Open [http://localhost:8000/index.html](http://localhost:8000/index.html). Use HTTP instead of opening the HTML files with `file://` so Auth redirects work.
-
-### 7. Test the main flows
-
-Use test accounts and verify:
-
-1. Register with a confirmed `@student.ctu.edu.vn` email and submit an account-name request.
-2. Sign in on the home page to check the request status.
-3. Sign in to the moderator page and approve the request.
-4. Test password recovery with a new 8-digit OTP.
-5. Send feedback and confirm it appears in the moderator dashboard.
-
-## GitHub and Deployment
-
-Push your copy to GitHub. Optionally connect the repository through Supabase's GitHub integration to work with the `supabase/migrations/` folder. Linking GitHub alone does not run SQL or configure Auth, SMTP, redirect URLs, or moderator roles.
-
-The site is static and can be deployed with GitHub Pages or another static host. After deployment, add the site's URL to Supabase's allowed redirects. Review all files and Git history for secrets or personal data before making the repository public.
-
-## Troubleshooting
-
-- **OTP not received:** Check Spam, confirm the email templates include `{{ .Token }}`, and verify SMTP and redirect URL settings.
-- **“Invalid login credentials”:** Check the email and website password. This is a Supabase Auth sign-in error, not an account-status lookup result. Use password recovery if needed.
-- **“Could not find function” / schema-cache error:** Confirm the full migration ran successfully, wait for the API schema to refresh, then reload the site.
-- **SQL migration reports duplicate email or account names:** Resolve the duplicates in the existing database before rerunning the migration.
-
-## Security Notes
-
-- The `public.users` table stores email, account name, and status. Supabase Auth manages passwords; the site cannot view or recover an old password.
-- Password recovery uses a generic response so the site does not reveal whether an email has an account.
-- The anon/publishable key is public; the service-role key and database password are secret.
-- This is a learning project, not production identity management. Use test data and unique passwords; never reuse a CTU or other important password.
-- Review student identifiers, documents, images, and usage rights before publishing.
+- **OTP missing:** Check Spam, confirm the signup/reset templates include `{{ .Token }}`, and verify SMTP, OTP settings, and redirect URLs.
+- **Invalid login:** Confirm the email and website password. Account lookup uses Supabase Auth credentials; use password recovery if needed.
+- **Function not found / schema-cache error:** Verify the migration ran to completion, wait for the Supabase API schema cache to refresh, then reload the site.
+- **Migration reports duplicate emails or account names:** Resolve existing normalized duplicates before rerunning the migration. Back up and review an existing database before applying it.
+- **Redirect or confirmation errors:** Check the Supabase Site URL and allowed redirect URLs against the exact local or deployed URL, including the GitHub Pages repository path.

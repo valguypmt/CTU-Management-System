@@ -135,8 +135,8 @@ if (lookupForm) {
     const isVisible = searchPasswordInput.type === 'password';
     searchPasswordInput.type = isVisible ? 'text' : 'password';
     searchPasswordToggle.querySelector('img').src = isVisible
-      ? 'public/images/eye-open.webp'
-      : 'public/images/eye-closed.webp';
+      ? 'public/assets/eye-open.webp'
+      : 'public/assets/eye-closed.webp';
     searchPasswordToggle.setAttribute('aria-label', `${isVisible ? 'Ẩn' : 'Hiện'} mật khẩu`);
     searchPasswordToggle.setAttribute('aria-pressed', String(isVisible));
   });
