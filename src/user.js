@@ -858,8 +858,8 @@ document.querySelectorAll('.password-visibility-toggle').forEach(toggle => {
     const isVisible = input.type === 'password';
     input.type = isVisible ? 'text' : 'password';
     toggle.querySelector('img').src = isVisible
-      ? 'public/assets/eye-open.webp'
-      : 'public/assets/eye-closed.webp';
+      ? 'https://api.iconify.design/mdi/eye-outline.svg'
+      : 'https://api.iconify.design/mdi/eye-off-outline.svg';
     toggle.setAttribute('aria-label', `${isVisible ? 'Ẩn' : 'Hiện'} mật khẩu`);
     toggle.setAttribute('aria-pressed', String(isVisible));
   });

@@ -81,3 +81,8 @@ Start-Process "http://localhost:8000/index.html"
 - **Function not found / schema-cache error:** Verify the migration ran to completion, wait for the Supabase API schema cache to refresh, then reload the site.
 - **Migration reports duplicate emails or account names:** Resolve existing normalized duplicates before rerunning the migration. Back up and review an existing database before applying it.
 - **Redirect or confirmation errors:** Check the Supabase Site URL and allowed redirect URLs against the exact local or deployed URL, including the GitHub Pages repository path.
+
+## License
+
+- © 2026 Valguy. Licensed under GNU AGPLv3.
+- Media & Branding: Campus photographs are sourced from the Góc ảnh CTU gallery on the official Can Tho University website (© 2026 Đại học Cần Thơ). The custom InfoSec-themed logo is a student-created adaptation for educational demonstration purposes. All institutional photos and university-inspired branding are excluded from the AGPL-3.0 license.

@@ -135,8 +135,8 @@ if (lookupForm) {
     const isVisible = searchPasswordInput.type === 'password';
     searchPasswordInput.type = isVisible ? 'text' : 'password';
     searchPasswordToggle.querySelector('img').src = isVisible
-      ? 'public/assets/eye-open.webp'
-      : 'public/assets/eye-closed.webp';
+      ? 'https://api.iconify.design/mdi/eye-outline.svg'
+      : 'https://api.iconify.design/mdi/eye-off-outline.svg';
     searchPasswordToggle.setAttribute('aria-label', `${isVisible ? 'Ẩn' : 'Hiện'} mật khẩu`);
     searchPasswordToggle.setAttribute('aria-pressed', String(isVisible));
   });
@@ -163,84 +163,6 @@ if (lookupForm) {
                 }
             }
         });
-
-// mở ảnh lớn và tự chuyển ảnh
-const sectionTwoCarousel = document.querySelector('.section-two-carousel');
-if (sectionTwoCarousel) {
-  const lightbox = document.querySelector('.image-lightbox');
-  const lightboxImage = lightbox.querySelector('.image-lightbox-main');
-  const lightboxChoices = [...lightbox.querySelectorAll('.image-lightbox-choice')];
-  const slides = lightboxChoices.map((choice) => {
-    const thumbnail = choice.querySelector('img');
-    return {
-      src: thumbnail.getAttribute('src'),
-      alt: thumbnail.alt
-    };
-  });
-  const transitionDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750;
-  let currentImage = sectionTwoCarousel.querySelector('.section-two-image');
-  let currentSlide = 0;
-
-  if (slides.length > 0) {
-    currentImage.src = slides[0].src;
-    currentImage.alt = slides[0].alt;
-  }
-
-  const selectLightboxSlide = (slideIndex) => {
-    lightboxImage.src = slides[slideIndex].src;
-    lightboxImage.alt = slides[slideIndex].alt;
-    lightboxChoices.forEach((choice, index) => {
-      choice.setAttribute('aria-pressed', String(index === slideIndex));
-    });
-  };
-
-  sectionTwoCarousel.addEventListener('click', (event) => {
-    if (!event.target.closest('.section-two-image')) return;
-    const displayedImage = event.target.closest('.section-two-image');
-    const slideIndex = slides.findIndex((slide) => slide.src === displayedImage.getAttribute('src'));
-    if (slideIndex < 0) return;
-    selectLightboxSlide(slideIndex);
-    lightbox.showModal();
-  });
-
-  lightbox.querySelector('.image-lightbox-close').addEventListener('click', () => {
-    lightbox.close();
-  });
-
-  lightboxChoices.forEach((choice, index) => {
-    choice.addEventListener('click', () => {
-      selectLightboxSlide(index);
-    });
-  });
-
-  lightbox.addEventListener('click', (event) => {
-    if (event.target === lightbox) lightbox.close();
-  });
-
-  const showNextSlide = () => {
-    const nextSlide = (currentSlide + 1) % slides.length;
-    const nextImage = document.createElement('img');
-    nextImage.className = 'section-two-image section-two-image-entering';
-    nextImage.src = slides[nextSlide].src;
-    nextImage.alt = slides[nextSlide].alt;
-    sectionTwoCarousel.append(nextImage);
-
-    requestAnimationFrame(() => {
-      nextImage.classList.add('is-visible');
-      currentImage.classList.add('is-exiting');
-
-      window.setTimeout(() => {
-        currentImage.remove();
-        nextImage.classList.remove('section-two-image-entering', 'is-visible');
-        currentImage = nextImage;
-        currentSlide = nextSlide;
-        window.setTimeout(showNextSlide, 5000);
-      }, transitionDuration);
-    });
-  };
-
-  window.setTimeout(showNextSlide, 5000);
-}
 
 // bấm câu hỏi để mở hoặc đóng câu trả lời
 document.querySelectorAll('.faq-question').forEach((question) => {

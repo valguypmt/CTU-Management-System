@@ -449,6 +449,7 @@ h1 {
   width: 22px;
   height: 22px;
   object-fit: contain;
+  filter: brightness(0) invert(1);
 }
 
 .password-visibility-toggle:focus-visible {

@@ -1298,8 +1298,8 @@ document.querySelectorAll('.password-visibility-toggle').forEach(toggle => {
     const isVisible = input.type === 'text';
     input.type = isVisible ? 'password' : 'text';
     toggle.querySelector('img').src = isVisible
-      ? 'public/assets/eye-closed.webp'
-      : 'public/assets/eye-open.webp';
+      ? 'https://api.iconify.design/mdi/eye-off-outline.svg'
+      : 'https://api.iconify.design/mdi/eye-outline.svg';
     toggle.setAttribute('aria-label', `${isVisible ? 'Hiện' : 'Ẩn'} mật khẩu`);
     toggle.setAttribute('aria-pressed', String(!isVisible));
   });
@@ -1309,7 +1309,7 @@ function resetPasswordVisibility(input) {
   input.type = 'password';
   const toggle = document.querySelector(`.password-visibility-toggle[aria-controls="${input.id}"]`);
   if (!toggle) return;
-  toggle.querySelector('img').src = 'public/assets/eye-closed.webp';
+  toggle.querySelector('img').src = 'https://api.iconify.design/mdi/eye-off-outline.svg';
   toggle.setAttribute('aria-label', 'Hiện mật khẩu');
   toggle.setAttribute('aria-pressed', 'false');
 }
